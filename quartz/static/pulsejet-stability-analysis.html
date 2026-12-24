@@ -295,7 +295,7 @@
 <!-- SECTION 1: FEEDBACK MODEL -->
 <section class="card">
   <div class="sec-tag">Section 1 &middot; System Architecture</div>
-  <h2>Why a Single Spark Pulse Is an Open-Loop Impulse Response</h2>
+  <h2 data-sec="why-a-single-spark-pulse-is-an-open-loop-impulse-response">Why a Single Spark Pulse Is an Open-Loop Impulse Response</h2>
   <p>
     A self-sustaining pulsejet is a <strong>closed-loop thermoacoustic oscillator</strong>. Just like a microphone placed too close to a speaker, it consists of two blocks connected in a feedback loop:
   </p>
@@ -352,7 +352,7 @@
 <!-- SECTION 2: DAMPED OSCILLATOR & HILBERT ENVELOPE -->
 <section class="card">
   <div class="sec-tag">Section 2 &middot; Measuring the Acoustic Poles</div>
-  <h2>Extracting Natural Frequency f<sub>0</sub>, Damping &alpha;, and Quality Factor Q</h2>
+  <h2 data-sec="extracting-natural-frequency-f0-damping-and-quality-factor-q">Extracting Natural Frequency f<sub>0</sub>, Damping &alpha;, and Quality Factor Q</h2>
   <p>
     After the main combustion spike ends (~<code>+4.5 ms</code>), the pressure in the chamber satisfies the free damped harmonic oscillator ODE:
   </p>
@@ -387,7 +387,7 @@
 <!-- SECTION 3: NONLINEAR DAMPING & LIMIT CYCLE -->
 <section class="card">
   <div class="sec-tag">Section 3 &middot; Nonlinear Physics</div>
-  <h2>Amplitude-Dependent Damping: Why a Pulsejet Reaches a Limit Cycle Instead of Exploding</h2>
+  <h2 data-sec="amplitude-dependent-damping-why-a-pulsejet-reaches-a-limit-cycle-instead-of-exploding">Amplitude-Dependent Damping: Why a Pulsejet Reaches a Limit Cycle Instead of Exploding</h2>
   <p>
     A textbook <em>linear</em> oscillator with poles in the right half-plane grows as <em>e<sup>+&sigma;t</sup></em> forever. Real pulsejets don't blow up to infinite pressure because <strong>acoustic damping increases with amplitude</strong>: at high pressure, high-speed exhaust puffs shed energetic vortex rings at the open tailpipe exit (nonlinear exit loss &prop; |u|<sup>2</sup>).
   </p>
@@ -408,7 +408,7 @@
 <!-- SECTION 4: SPATIAL MODE SHAPE -->
 <section class="card">
   <div class="sec-tag">Section 4 &middot; Spatial Acoustics</div>
-  <h2>Quarter-Wave Mode Shape Along the Rail (0 &rarr; 358 mm)</h2>
+  <h2 data-sec="quarter-wave-mode-shape-along-the-rail-0-358-mm">Quarter-Wave Mode Shape Along the Rail (0 &rarr; 358 mm)</h2>
   <p>
     In an ideal closed-open quarter-wave pipe of effective length <em>L<sub>eff</sub></em>, the fundamental mode has a <strong>pressure antinode</strong> at the closed chamber end (<em>|P|</em> maximal, velocity zero) and a <strong>pressure node</strong> at the open tailpipe exit (<em>|P| = 0</em>, velocity maximal):
   </p>
@@ -427,7 +427,7 @@
 <!-- SECTION 5: INTERACTIVE STABILITY SANDBOX -->
 <section class="card">
   <div class="sec-tag">Section 5 &middot; Closed-Loop Stability Sandbox</div>
-  <h2>The Rayleigh Criterion &amp; Complex s-Plane Pole Migration</h2>
+  <h2 data-sec="the-rayleigh-criterion-complex-s-plane-pole-migration">The Rayleigh Criterion &amp; Complex s-Plane Pole Migration</h2>
   <p>
     Now close the feedback loop! From the linearized acoustic energy equation, heat release <em>q&prime;(t)</em> drives <em>dp&prime;/dt</em>, so the forced wave ODE is <code>p&Prime; + 2&alpha;p&prime; + &omega;<sub>0</sub><sup>2</sup>p = &kappa; q&prime;(t)</code>. With delayed combustion feedback <code>&kappa; q(t) = K<sub>c</sub> p(t &minus; &tau;)</code>, taking the Laplace transform gives the closed-loop characteristic equation:
   </p>
@@ -474,7 +474,7 @@
 <!-- SECTION 6: PRACTICAL RECIPE -->
 <section class="card">
   <div class="sec-tag">Section 6 &middot; Experimental Playbook</div>
-  <h2>How to Use Single-Pulse Ringdowns to Tune Your Engine to Self-Oscillation</h2>
+  <h2 data-sec="how-to-use-single-pulse-ringdowns-to-tune-your-engine-to-self-oscillation">How to Use Single-Pulse Ringdowns to Tune Your Engine to Self-Oscillation</h2>
   <p>
     Because the closed-loop decay rate is <code>&alpha;<sub>eff</sub> = &alpha;<sub>acoustic</sub> &minus; (K<sub>c</sub>/2)&thinsp;cos(&omega;<sub>0</sub>&tau;)</code>, you don't have to guess blindly until the engine catches:
   </p>
@@ -922,5 +922,23 @@ document.getElementById('selRegime').addEventListener('change', renderSandbox);
 document.getElementById('sldKc').addEventListener('input', renderSandbox);
 document.getElementById('sldTau').addEventListener('input', renderSandbox);
 </script>
-</body>
+<!--section links--><style>[data-sec]{cursor:pointer;scroll-margin-top:10px}h2[data-sec]:hover::after{content:" #";opacity:.45}</style><script>(()=>{
+const H=[...document.querySelectorAll("[data-sec]")],box=h=>h.closest(".card,section")||h,ctl=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms));
+// the shot on show, on the pages that have a shot viewer
+const shot=typeof R!=="undefined"&&typeof pick==="function"?{get:()=>R[cur].id,set:v=>{const i=R.findIndex(r=>r.id===v);if(i>=0)pick(i)},ready:()=>document.querySelectorAll("#tb tbody tr").length===R.length}:
+typeof DATA!=="undefined"&&typeof selectPulse==="function"?{get:()=>DATA.pulses[selectedIdx].id,set:v=>{const i=DATA.pulses.findIndex(p=>p.id===v);if(i>=0)selectPulse(i,false)},ready:()=>true}:null;
+let sec="",moved=false,busy=true,first=null,timer=0;const set=new Map();
+const write=()=>{if(busy)return;const q=new URLSearchParams(set);if(shot&&(set.has("shot")||shot.get()!==first))q.set("shot",shot.get());const s=q.toString(),u="#"+sec+(s?"?"+s:"");if(u!==(location.hash||"#"))history.replaceState(null,"",u==="#"?location.pathname+location.search:u)};
+const where=()=>{if(moved&&!busy){let b=null,t0=0;const end=scrollY>40&&scrollY+innerHeight>=document.documentElement.scrollHeight-3;for(const h of H){const t=box(h).getBoundingClientRect().top;if((t<=140||end&&t<innerHeight-60)&&(!b||t>t0+5)){b=h;t0=t}}sec=b?b.dataset.sec:""}write()};
+const soon=()=>{if(!timer)timer=setTimeout(()=>{timer=0;where()},150)};
+addEventListener("scroll",soon,{passive:true});for(const e of["wheel","touchmove","keydown","pointerdown"])addEventListener(e,()=>{moved=true},{passive:true,capture:true});for(const e of["click","keyup"])addEventListener(e,soon);
+addEventListener("change",e=>{const c=e.target;if(!e.isTrusted||!c.id||c.id==="pulseSelect"||!/^(select-one|checkbox|range)$/.test(c.type)||c.type==="range"&&ctl("play"))return;set.set(c.id,c.type==="checkbox"?+c.checked:c.value);soon()});
+for(const h of H)if(h.tagName==="H2"){h.title="Click to put a link to this section in the address bar";h.addEventListener("click",()=>{busy=false;sec=h.dataset.sec;moved=false;clearTimeout(timer);timer=0;write()})}
+async function open(){busy=true;moved=false;const[s,q=""]=location.hash.slice(1).split("?");sec=H.some(h=>h.dataset.sec===s)?s:"";set.clear();
+for(let i=0;i<80&&shot&&!shot.ready();i++)await wait(50);if(first===null&&shot)first=shot.get();
+for(const[k,v]of new URLSearchParams(q)){if(k==="shot"){set.set(k,v);continue}const c=ctl(k);if(!c||!/^(select-one|checkbox|range)$/.test(c.type))continue;for(let i=0;i<80&&c.type==="select-one"&&![...c.options].some(o=>o.value===v);i++)await wait(50);
+if(c.type==="checkbox")c.checked=v==="1";else if(c.type!=="select-one"||[...c.options].some(o=>o.value===v))c.value=v;else continue;set.set(k,v);for(const e of["input","change"])c.dispatchEvent(new Event(e,{bubbles:true}))}
+if(shot&&set.has("shot")){shot.set(+set.get("shot"))}
+const go=()=>{const h=sec&&H.find(h=>h.dataset.sec===sec);if(h&&!moved)scrollTo(0,box(h).getBoundingClientRect().top+scrollY-10)};go();for(let i=0;i<12&&!moved;i++){await wait(150);go()}busy=false;write()}   // plots settle, so hold the place for a moment
+addEventListener("hashchange",open);if(document.readyState==="complete")open();else addEventListener("load",open)})()</script><!--/section links--></body>
 </html>

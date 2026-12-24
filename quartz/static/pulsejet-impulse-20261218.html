@@ -236,7 +236,7 @@
 <div class="card">
   <div class="card-hdr">
     <div>
-      <h2>Motor X Position vs. Pressure&ndash;Ref Time Shift (&Delta;t)</h2>
+      <h2 data-sec="motor-x-position-vs-pressure-ref-time-shift-t">Motor X Position vs. Pressure&ndash;Ref Time Shift (&Delta;t)</h2>
       <div class="hint">Click any pulse dot to load its 48 kHz time series &amp; correlation sweep below (or use &larr; / &rarr; keys)</div>
     </div>
     <div class="controls">
@@ -258,7 +258,7 @@
 <!-- INDIVIDUAL PULSE INSPECTOR -->
 <div class="card" id="inspectorCard">
   <div class="card-hdr">
-    <h2 id="inspTitle">Individual Pulse Inspector</h2>
+    <h2 id="inspTitle" data-sec="single-shot">Individual Pulse Inspector</h2>
     <div class="controls">
       <button type="button" id="btnPrev" title="Previous pulse (Left arrow)">&larr; Prev</button>
       <select id="pulseSelect"></select>
@@ -277,7 +277,7 @@
 <!-- FULL RECORDING OVERVIEW -->
 <div class="card">
   <div class="card-hdr">
-    <h2 id="ovHeading">Full-Recording Overview &mdash; Pulses &amp; Motor Trajectory</h2>
+    <h2 id="ovHeading" data-sec="recording-overview">Full-Recording Overview &mdash; Pulses &amp; Motor Trajectory</h2>
     <div class="controls">Click any pulse marker to jump straight to that pulse above</div>
   </div>
   <div id="overviewPlot" class="plot-box" style="height:440px;"></div>
@@ -286,7 +286,7 @@
 <!-- PULSE TABLE -->
 <div class="card">
   <div class="card-hdr">
-    <h2 id="tblHeading">All Detected Pulses</h2>
+    <h2 id="tblHeading" data-sec="all-pulses">All Detected Pulses</h2>
     <div class="controls">Click any row to inspect</div>
   </div>
   <div class="tbl-wrap">
@@ -316,7 +316,7 @@
 <div class="card">
   <div class="card-hdr">
     <div>
-      <h2>Sub-Window Correlation Comparison &mdash; Full Pulse vs. Main Peak vs. Ringing Tail</h2>
+      <h2 data-sec="sub-window-correlation-comparison-full-pulse-vs-main-peak-vs-ringing-tail">Sub-Window Correlation Comparison &mdash; Full Pulse vs. Main Peak vs. Ringing Tail</h2>
       <div class="hint">All 3 correlation windows overlaid on one plot (click legend entries to toggle; click any dot to inspect that pulse above)</div>
     </div>
   </div>
@@ -944,5 +944,23 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') selectPulse((selectedIdx + 1) % DATA.pulses.length, false);
 });
 </script>
-</body>
+<!--section links--><style>[data-sec]{cursor:pointer;scroll-margin-top:10px}h2[data-sec]:hover::after{content:" #";opacity:.45}</style><script>(()=>{
+const H=[...document.querySelectorAll("[data-sec]")],box=h=>h.closest(".card,section")||h,ctl=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms));
+// the shot on show, on the pages that have a shot viewer
+const shot=typeof R!=="undefined"&&typeof pick==="function"?{get:()=>R[cur].id,set:v=>{const i=R.findIndex(r=>r.id===v);if(i>=0)pick(i)},ready:()=>document.querySelectorAll("#tb tbody tr").length===R.length}:
+typeof DATA!=="undefined"&&typeof selectPulse==="function"?{get:()=>DATA.pulses[selectedIdx].id,set:v=>{const i=DATA.pulses.findIndex(p=>p.id===v);if(i>=0)selectPulse(i,false)},ready:()=>true}:null;
+let sec="",moved=false,busy=true,first=null,timer=0;const set=new Map();
+const write=()=>{if(busy)return;const q=new URLSearchParams(set);if(shot&&(set.has("shot")||shot.get()!==first))q.set("shot",shot.get());const s=q.toString(),u="#"+sec+(s?"?"+s:"");if(u!==(location.hash||"#"))history.replaceState(null,"",u==="#"?location.pathname+location.search:u)};
+const where=()=>{if(moved&&!busy){let b=null,t0=0;const end=scrollY>40&&scrollY+innerHeight>=document.documentElement.scrollHeight-3;for(const h of H){const t=box(h).getBoundingClientRect().top;if((t<=140||end&&t<innerHeight-60)&&(!b||t>t0+5)){b=h;t0=t}}sec=b?b.dataset.sec:""}write()};
+const soon=()=>{if(!timer)timer=setTimeout(()=>{timer=0;where()},150)};
+addEventListener("scroll",soon,{passive:true});for(const e of["wheel","touchmove","keydown","pointerdown"])addEventListener(e,()=>{moved=true},{passive:true,capture:true});for(const e of["click","keyup"])addEventListener(e,soon);
+addEventListener("change",e=>{const c=e.target;if(!e.isTrusted||!c.id||c.id==="pulseSelect"||!/^(select-one|checkbox|range)$/.test(c.type)||c.type==="range"&&ctl("play"))return;set.set(c.id,c.type==="checkbox"?+c.checked:c.value);soon()});
+for(const h of H)if(h.tagName==="H2"){h.title="Click to put a link to this section in the address bar";h.addEventListener("click",()=>{busy=false;sec=h.dataset.sec;moved=false;clearTimeout(timer);timer=0;write()})}
+async function open(){busy=true;moved=false;const[s,q=""]=location.hash.slice(1).split("?");sec=H.some(h=>h.dataset.sec===s)?s:"";set.clear();
+for(let i=0;i<80&&shot&&!shot.ready();i++)await wait(50);if(first===null&&shot)first=shot.get();
+for(const[k,v]of new URLSearchParams(q)){if(k==="shot"){set.set(k,v);continue}const c=ctl(k);if(!c||!/^(select-one|checkbox|range)$/.test(c.type))continue;for(let i=0;i<80&&c.type==="select-one"&&![...c.options].some(o=>o.value===v);i++)await wait(50);
+if(c.type==="checkbox")c.checked=v==="1";else if(c.type!=="select-one"||[...c.options].some(o=>o.value===v))c.value=v;else continue;set.set(k,v);for(const e of["input","change"])c.dispatchEvent(new Event(e,{bubbles:true}))}
+if(shot&&set.has("shot")){shot.set(+set.get("shot"))}
+const go=()=>{const h=sec&&H.find(h=>h.dataset.sec===sec);if(h&&!moved)scrollTo(0,box(h).getBoundingClientRect().top+scrollY-10)};go();for(let i=0;i<12&&!moved;i++){await wait(150);go()}busy=false;write()}   // plots settle, so hold the place for a moment
+addEventListener("hashchange",open);if(document.readyState==="complete")open();else addEventListener("load",open)})()</script><!--/section links--></body>
 </html>
