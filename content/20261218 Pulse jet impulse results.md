@@ -16,7 +16,7 @@ Single-pulse measurements were taken by unscrewing the spark plug, squirting 3 s
 
 ### Inlet tube
 
-The pressure sensor can be moved in and out of the inlet tube, and this is one axis to take measurements. But there is also a dodgy old piece of sheet metal attached onto the inlet, and that in turn can be moved in and out. This is one additional axis along which to verify simulations against the real world:
+The pressure sensor can be moved in and out of the inlet tube, and this is one axis to take measurements. But there is also a dodgy old piece of sheet metal attached onto the inlet, and that in turn can be moved in and out. This movable inlet tube is one additional axis along which to verify simulations against the real world:
 
 ![[Pasted image 20261223221531.png]]
 
@@ -104,6 +104,21 @@ But if you match off e.g. the first rising edge or something, the results are no
 [![[Pasted image 20261224090959.png]]](https://harrydb.com/static/pulsejet-impulse-20261223.html#single-shot?dk=3&sh=1&shot=72)
 
 
+## Matching simulation
+
+![[Pasted image 20261224093136.png]]
+
+The ordering of the inlet tube length here at least seem correct, as in the 153mm inlet tube length has a consistently higher delay than the 225mm long inlet tube length. 
+
+![[Pasted image 20261224093343.png]]
+
+Again here the trend is more or less correct, viz. the resonant frequency goes down as the inlet tube gets longer. For the most part I've been using openFOAM as the simulation environment for this work, but I also had it generate a custom one bespoke to this problem which runs >10x faster. You can see in this screenshot that the two have pretty different estimates of what the resonant frequency should be. I don't actually have a good reason to expect openFOAM to be better than the custom solver. et3
+
+And here is the damping ratio:
+
+![[Pasted image 20261224164245.png]]
+
+No trend here either in the real results or in the simulation. That's a bit surprising to me, since I figured that one of the most important things for getting good oscillation in the engine would be a low damping ratio (good energy recovery) and I figured that would be a strong function of the inlet length.
 ## HTML files claude generated
 This is just a list of the various analysis files claude generated over the course of these measurements. Most of the screenshots come from this.
 - [18 December measurements: pulse delay and correlation](https://harrydb.com/static/pulsejet-impulse-20261218.html)
